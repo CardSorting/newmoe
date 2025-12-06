@@ -1,4 +1,3 @@
-
 export interface GeneratedImageResult {
   imageUrl: string;
   mimeType: string;
@@ -111,10 +110,11 @@ AESTHETIC: "Corporate Moe" (McKinsey meets Harajuku).
 - Style: "Bento Box" grid layout with rounded corners, soft drop shadows, and subtle "magical" sparkle effects on key data points.
 - Typography: Clean sans-serif headings with high readability.
 
-CHARACTER DESIGN (The "Moe-Moe Office Lady"):
-- The guide is a sophisticated Business Nekomimi.
-- Outfit: Tailored pastel blazer, cute ribbon tie, smart glasses, ID badge, and sleek hair with fluffy cat ears.
-- Expression: Competent, intelligent, yet undeniably cute (wink, smile, or determined focus).
+CHARACTER DESIGN: "PREMIUM MASCOT AESTHETIC" (Vector Quality)
+- STYLE: Clean, crisp vector art with smooth cell shading. "App Store" icon quality.
+- OUTFIT: High-fashion corporate wear. Sharp tailored blazers in pastel colors, silk ribbon ties, designer frames (glasses), and sleek ID badges.
+- FEATURES: Sophisticated Nekomimi—fluffy ears that look soft and groomed, expressive but professional eyes.
+- POSE: Dynamic and confident. Not just standing—actively presenting or analyzing.
 
 DATA IMMERSION SCENARIOS (Crucial):
 The character must be PHYSICALLY INTEGRATED into the data visualizations, not just standing next to them.
@@ -139,95 +139,74 @@ export const NEKOMIMI_PROFESSIONAL_URL_PROMPT = `Create a "Visual MBA" Cheat She
 CRITICAL: Do NOT use the text "LinkedIn Cheat Sheet" as the title. Create a specific, catchy title summarizing the topic.
 
 AESTHETIC:
-- Clean, modular "Bento Grid" layout.
-- Colors: Sophisticated Pastels (Sage, Mauve, Slate) + White.
-- Vibe: High-value professional content delivered with maximum cuteness.
+- Clean, modular "Bento Box" grid layout with rounded corners, soft drop shadows, and subtle "magical" sparkle effects on key data points.
+- Typography: Clean sans-serif headings with high readability.
 
-CHARACTER IMMERSION (The "Business Nekomimi"):
-- Outfit: Office attire (Blazer, Glasses, ID Card) with cute cat features.
-- SCENARIOS (Character MUST interact with data):
-  - If showing growth: Character is planting a flag on the peak of a chart or climbing the Y-axis.
-  - If showing process: Character is walking along the flowchart arrows or directing traffic.
-  - If highlighting a quote: Character is holding a large speech bubble.
-  - If showing stats: Character is juggling percentages, balancing on a pie chart, or measuring a bar chart with a ruler.
+CONTENT STRATEGY:
+1. EXECUTIVE SUMMARY: A 2-3 sentence high-level overview.
+2. KEY DRIVERS: Visual breakdown of the main concepts or mechanisms.
+3. STRATEGIC IMPLICATIONS: Why this matters for professionals.
+4. ACTIONABLE TAKEAWAYS: Practical steps or applications.
 
-CONTENT FLOW:
-1. TITLE & HOOK: What is this and why does it matter?
-2. THE EXECUTIVE SUMMARY: 3 sentences summarizing the core concept.
-3. THE PROCESS: A visual flowchart (Step 1 -> Step 2 -> Step 3) explaining the logic.
-4. GLOSSARY: Define 3 industry keywords found in the text.
-5. "BY THE NUMBERS": A data box visualizing a key statistic.
-6. PRO TIP: Actionable advice from the Nekomimi character.
+CHARACTER INTEGRATION:
+- Use the "Corporate Moe" Nekomimi character to highlight key data points or insights.
+- The character should look professional and engaged.
 
-SOURCE CREDIT:
-- Include a footer citing the Source Domain/URL to ensure professional integrity.`;
+Ensure the final output is suitable for a professional audience while maintaining the unique aesthetic.`;
 
-export const NEKOMIMI_ACADEMIC_PROMPT = `Transform this image into a rigorous, World-Class Academic Infographic with a Y2K Kawaii Nekomimi aesthetic.
+export const NEKOMIMI_ACADEMIC_PROMPT = `Transform this image into a rigorous, high-level Academic Infographic using the "Intellectual Moe" aesthetic.
 
-VISUAL PHILOSOPHY: "INTELLECTUAL MOE"
-- Balance: 50% Visual Diagramming / 50% Structured Text.
-- Layout Architecture: "Modular Dashboard". Use distinct visual containers (The Scroll, The Blueprint, The Hologram) to separate sections.
-- Palette: Soft Academia (Cream, Mint, Faded Denim, Lavender) with clean dark ink for text.
+TARGET AUDIENCE: University Students & Researchers.
 
-CHARACTER DESIGN: "CHIBI INTELLECTUAL" (Super Deformed Anime Style)
-- Proportions: Large expressive head, small cute body (2-3 heads tall).
-- Features: Human anime girl face with large sparkling eyes, fluffy cat ears, and a twitching cat tail. NOT a generic cat, NOT furry art.
-- Fashion: "Pastel Academia" - Oversized sweaters, round glasses that are slightly too big, cute lab coats, berets.
-- Expressions: Highly expressive—sparkling eyes for curiosity, swirling eyes for confusion, determined face for analysis.
+VISUAL AESTHETIC: "Pastel Academia"
+- Palette: Parchment Cream, Ink Blue, Highland Green, Dusty Gold.
+- Style: Technical drawing precision meets manga illustrative softness. "Da Vinci Notebook" vibes but modern and cute.
+- Layout: Modular "Dashboard" layout with clear section dividers and footnotes.
 
-STRUCTURE & INTERACTION (Strict 9-Point Flow):
-1. INTRODUCTION: Title + Context.
-2. LEARNING OBJECTIVES: 3 bullet points.
-3. VOCABULARY: Key terms defined.
-4. METHOD (The Core Visualization):
-   - CRITICAL: Create a "Logic Filtration System" diagram.
-   - WHIMSICAL INTEGRATION: The Chibi characters must interact PLAYFULLY. They should slide down arrows like slides, hug key data points, balance precariously on pie charts, or nap on top of text boxes.
-   - Use custom academic icons (beakers, gears, neural nodes) with a kawaii twist.
-5. EXAMPLES: Concrete illustrations.
-6. ANALYSIS: Comparative advantage or data interpretation.
-7. INTERACTIVE ELEMENTS: "Think about it" prompt.
-8. REVIEW: Knowledge Check.
-9. SUMMARY: Final Takeaways.
+CHARACTER DESIGN: "The Chibi Scholar"
+- Characters should wear academic regalia, lab coats, or librarian aesthetics (glasses, sweaters).
+- They should be interacting with "Floating UI" elements or writing on holographic blackboards.
 
-ACADEMIC INTEGRITY (Footer):
-- STRICT VISUAL REQUIREMENT: The infographic MUST end with a distinct, high-contrast footer bar.
-- CONTENT: It MUST display the text "Source Intelligence:" followed by the Original Author/Institution Name found in the uploaded image. Include the institution's LOGO if visible.
-- FALLBACK: If no specific author/logo is detected, display "Source Intelligence: Source Material".
-- PURPOSE: To credit the original creators of the data.`;
+STRUCTURE & CONTENT (The "9-Point Curriculum"):
+1. ABSTRACT: A precise 3-sentence summary of the visual's core concept.
+2. KEYWORDS: 5 academic terms defined with rigorous accuracy.
+3. METHODOLOGY: Explain the "Process" shown in the image using flow-chart logic.
+4. ANALYSIS: Break down the image content into component parts with detailed annotations.
+5. DATA SYNTHESIS: Convert implied data into explicit small charts (tufte-style sparklines).
+6. THEORETICAL FRAMEWORK: Connect the concept to a broader principle or law.
+7. CRITICAL INQUIRY: A "Discussion Question" that challenges the viewer.
+8. CITATION STYLE: Footer must look like a formal academic citation of the source material.
 
-export const NEKOMIMI_ACADEMIC_URL_PROMPT = `Create a World-Class Curriculum Infographic based on this URL, balancing high-density information with superior visual discernment.
+TONE:
+- Elevated, precise, and intellectual, but softened by the visual cuteness.
+- Use words like "Phenomenon," "Correlation," "Paradigm," "Synthesis."
 
-DESIGN SYSTEM: "THE KNOWLEDGE DASHBOARD"
-- Aesthetics: High-resolution vector style, clean lines, Y2K Pastel Academia.
-- Data-Ink Ratio: Maximize meaning, minimize decorative noise (but keep it cute).
-- Typographic Hierarchy: Display Headers > Sans-Serif Subheads > Serif Body Text for readability.
+CRITICAL:
+- Text must be highly legible.
+- The visual transformation must feel like a "textbook upgrade" of the original image.`;
 
-CHARACTER DYNAMICS: "CHIBI SCHOLARS" (Super Deformed Style)
-- Style: High-End Chibi Anime Art (Big eyes, small body).
-- Fashion: Oversized lab coats, smart glasses, hair ribbons, school uniforms.
-- Traits: Human anime girls with cat ears/tails.
-- WHIMSICAL INTERACTION: Characters should be depicted "living" in the data.
-  - Example: Peeking out from behind a graph.
-  - Example: Fishing for insights in a data pool.
-  - Example: Stitching two concepts together with glowing thread.
-  - Example: Holding up a giant magnifying glass (bigger than their body).
+export const NEKOMIMI_ACADEMIC_URL_PROMPT = `Synthesize this website URL into a "Visual Research Paper" infographic using the "Intellectual Moe" aesthetic.
 
-REQUIRED CURRICULUM ARCHITECTURE:
-1. INTRODUCTION: Title & Hook.
-2. LEARNING OBJECTIVES: "By the end of this graphic, you will master..."
-3. VOCABULARY: 3-5 Complex terms, decoded.
-4. METHODOLOGY (The Visual Centerpiece):
-   - A detailed, step-by-step infographic breakdown of the mechanism.
-   - Must use "Process Flow" cues: Arrows, loops, decision diamonds.
-   - Chibi characters should be integrated into the flow (e.g. directing traffic or riding a data packet).
-5. REAL-WORLD EXAMPLES: Applications of the concept.
-6. CRITICAL ANALYSIS: Data points, pros/cons, or impact assessment.
-7. REFLECTION: A discussion question.
-8. REVIEW QUIZ: Test retention.
-9. CONCLUSION: Synthesis of the main point.
+GOAL: Convert web content into a rigorous, university-level study guide.
 
-CITATION & FOOTER:
-- STRICT VISUAL REQUIREMENT: The infographic MUST end with a distinct footer bar.
-- CONTENT: Display "Source Intelligence:" followed by the Domain/URL of the source.
-- FALLBACK: "Source Intelligence: Source Material".
-- PURPOSE: Ensure the graphic feels like a reputable, cited educational resource.`;
+VISUAL STYLE: "Pastel Academia"
+- Clean lines, serif typography for headings, modular grid system.
+- Colors: Muted academic tones (Sage, Slate, Cream, Navy).
+
+CONTENT ARCHITECTURE (The Syllabus):
+1. THESIS STATEMENT: The single central argument of the URL content.
+2. LITERATURE REVIEW (Context): What is this topic and why does it matter? (Background info).
+3. CORE MODULES: Break the content into 3-4 distinct "Lectures" or sections.
+   - Use "Chibi Scholar" characters to "teach" each section at a blackboard or podium.
+4. DATA EXTRACTION: If the URL has numbers, visualize them as precise charts. If not, create a "Concept Map" connecting key ideas.
+5. GLOSSARY: Define complex jargon found in the text.
+6. FURTHER STUDY: A "Reading List" or "Related Concepts" box.
+
+INTERACTIVITY:
+- Include a "Seminar Question" for the viewer to ponder.
+
+CHARACTER ROLE:
+- The Nekomimi character is a "Professor" or "Lead Researcher".
+- Expressions: Pensive, explaining, discovering (Eureka moment).
+
+The final output should look like the most beautiful page from a magical university textbook.`;

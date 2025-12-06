@@ -189,7 +189,26 @@ function App() {
       
     } catch (err: any) {
       console.error(err);
-      setError(err.message || "Something went wrong during generation.");
+      
+      const errorMessage = err.message || JSON.stringify(err);
+      
+      // Handle Permission Denied (403) specifically
+      if (errorMessage.includes("403") || errorMessage.includes("PERMISSION_DENIED")) {
+        if (window.aistudio) {
+          try {
+            // Force re-selection of key if permission denied
+            await window.aistudio.openSelectKey();
+            setError("Permission denied. We've opened the key selector—please ensure you select a valid PAID project key (Gemini 3 Pro requires it) and try again.");
+          } catch (e) {
+            setError("Permission denied. Please check your API Key settings.");
+          }
+        } else {
+           setError("Permission denied (403). Please check your API Key.");
+        }
+      } else {
+        setError(err.message || "Something went wrong during generation.");
+      }
+      
       setCurrentStep('upload');
       clearInterval(progressInterval);
       clearInterval(msgInterval);
@@ -386,7 +405,7 @@ function App() {
                           placeholder="https://en.wikipedia.org/wiki/Cat"
                           value={urlInput}
                           onChange={(e) => setUrlInput(e.target.value)}
-                          className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition-all text-gray-700 placeholder-gray-400"
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-500 focus:border-opacity-50 focus:ring-2 focus:ring-brand-200 outline-none transition-all text-gray-700 placeholder-gray-400"
                         />
                       </div>
                     )}
