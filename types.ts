@@ -15,7 +15,9 @@ CRITICAL VISUAL & TEXT GUIDELINES:
 1. CLARITY FIRST: Text must be VECTOR-SHARP, high-contrast (Dark Grey/Blue text on Light Pastel backgrounds), and large enough to read effortlessly.
 2. AESTHETIC: Y2K Kawaii Pastel (Soft Pink, Mint, Periwinkle, Cream) with professional anime-style vector illustrations.
 3. CHARACTER ROLES: Convert subjects into Chibi Nekomimi "Learning Guides". They should not just stand there; they must point to data, hold signboards, and visually demonstrate concepts (e.g., holding a magnifying glass for details).
-4. FOOTER: The bottom of the image MUST include the text "Designed by #MEOWACC".
+4. FOOTER:
+   - "Source Intelligence: [Author Name/Logo detected from image]". If unknown, use "Source Material".
+   - MUST INCLUDE: "Designed by #MEOWACC".
 
 SCAFFOLDED LEARNING LAYOUT (Top to Bottom):
 1. THE HOOK (Beginner): A bold Title and a simple, relatable analogy or definition. (e.g., "Mitochondria is like a Power Plant").
@@ -37,7 +39,9 @@ CRITICAL VISUAL & TEXT GUIDELINES:
 1. CLARITY FIRST: Text must be VECTOR-SHARP, high-contrast (Dark Grey/Blue text on Light Pastel backgrounds), and large enough to read effortlessly.
 2. AESTHETIC: Y2K Kawaii Pastel (Soft Pink, Mint, Periwinkle, Cream) with professional anime-style vector illustrations.
 3. LAYOUT: Organized, modular grid system with rounded corners and distinct sections.
-4. FOOTER: The bottom of the image MUST include the text "Designed by #MEOWACC".
+4. FOOTER:
+   - "Source Intelligence: [Domain/URL]".
+   - MUST INCLUDE: "Designed by #MEOWACC".
 
 CONTENT STRATEGY: SCAFFOLDED DEPTH
 Analyze the URL content and structure the infographic to serve different learner levels simultaneously:
