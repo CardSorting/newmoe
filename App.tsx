@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Sparkles, Wand2, Download, RefreshCw, AlertCircle, ArrowLeft, Info, Gem, Languages } from 'lucide-react';
+import { Sparkles, Wand2, Download, RefreshCw, AlertCircle, ArrowLeft, Info, Gem, Languages, Presentation, FileImage, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ImageUploader } from './components/ImageUploader';
 import { Button } from './components/Button';
 import { editImageWithGemini } from './services/geminiService';
-import { GeneratedImageResult, MASTER_PROMPT } from './types';
+import { GeneratedImageResult, MASTER_PROMPT, getSlidePrompts } from './types';
 
 type Step = 'upload' | 'processing' | 'result';
+type Mode = 'poster' | 'slideshow';
 
 const LANGUAGES = [
   { code: 'English', label: 'English' },
@@ -35,10 +36,13 @@ const LOADING_MESSAGES = [
 function App() {
   const [currentStep, setCurrentStep] = useState<Step>('upload');
   const [language, setLanguage] = useState<string>('English');
+  const [mode, setMode] = useState<Mode>('poster');
   
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   
-  const [generatedImage, setGeneratedImage] = useState<GeneratedImageResult | null>(null);
+  // Changed to array to support slideshow
+  const [generatedImages, setGeneratedImages] = useState<GeneratedImageResult[]>([]);
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   // Processing state
@@ -52,7 +56,7 @@ function App() {
 
   const handleClearImage = () => {
     setSelectedFile(null);
-    setGeneratedImage(null);
+    setGeneratedImages([]);
     setError(null);
   };
 
@@ -81,23 +85,23 @@ function App() {
     
     setCurrentStep('processing');
     setError(null);
-    setGeneratedImage(null);
+    setGeneratedImages([]);
     setProgress(0);
+    setActiveSlideIndex(0);
     
     setLoadingMessage(LOADING_MESSAGES[0]);
 
-    // Start progress simulation
+    // UI Progress simulation (will be overridden by actual progress steps)
     const progressInterval = setInterval(() => {
       setProgress(prev => {
         if (prev >= 95) return prev;
-        // Move quickly at first, then slow down
         const remaining = 100 - prev;
-        const jump = Math.max(0.2, Math.random() * (remaining * 0.1)); 
+        const jump = Math.max(0.1, Math.random() * (remaining * 0.05)); 
         return Math.min(95, prev + jump);
       });
     }, 400);
 
-    // Start message cycling
+    // Message cycling
     let msgIndex = 0;
     const msgInterval = setInterval(() => {
       msgIndex = (msgIndex + 1) % LOADING_MESSAGES.length;
@@ -105,21 +109,34 @@ function App() {
     }, 2000);
 
     try {
-      let result: GeneratedImageResult;
-      
-      const languageInstruction = `\n\nOUTPUT LANGUAGE RULE: The entire infographic text MUST be written in ${language}. Ensure cultural nuances, educational terms, and slang are adapted specifically for this language audience.`;
+      const results: GeneratedImageResult[] = [];
 
-      const finalPrompt = MASTER_PROMPT + languageInstruction;
-      
-      result = await editImageWithGemini(selectedFile, finalPrompt);
+      if (mode === 'poster') {
+        const languageInstruction = `\n\nOUTPUT LANGUAGE RULE: The entire infographic text MUST be written in ${language}. Ensure cultural nuances, educational terms, and slang are adapted specifically for this language audience.`;
+        const finalPrompt = MASTER_PROMPT + languageInstruction;
+        
+        const result = await editImageWithGemini(selectedFile, finalPrompt);
+        results.push(result);
+      } else {
+        // Slideshow Mode
+        const prompts = getSlidePrompts(language);
+        // We execute sequentially to avoid rate limits and better progress tracking
+        for (let i = 0; i < prompts.length; i++) {
+          setLoadingMessage(`Generating Slide ${i + 1} of ${prompts.length}...`);
+          // Jump progress based on slide completion
+          setProgress(10 + (i / prompts.length) * 80); 
+          
+          const result = await editImageWithGemini(selectedFile, prompts[i]);
+          results.push(result);
+        }
+      }
       
       // Complete progress
       setProgress(100);
       setLoadingMessage("Magic complete!");
       
-      // Small delay to ensure user sees 100%
       setTimeout(() => {
-        setGeneratedImage(result);
+        setGeneratedImages(results);
         setCurrentStep('result');
         clearInterval(progressInterval);
         clearInterval(msgInterval);
@@ -127,19 +144,16 @@ function App() {
       
     } catch (err: any) {
       console.error(err);
-      
       const errorMessage = err.message || JSON.stringify(err);
       
-      // Handle Permission Denied (403) specifically
       if (errorMessage.includes("403") || errorMessage.includes("PERMISSION_DENIED")) {
         if (window.aistudio) {
-          try {
-            // Force re-selection of key if permission denied
+           try {
             await window.aistudio.openSelectKey();
-            setError("Permission denied. We've opened the key selector—please ensure you select a valid PAID project key (Gemini 3 Pro requires it) and try again.");
-          } catch (e) {
-            setError("Permission denied. Please check your API Key settings.");
-          }
+            setError("Permission denied. We've opened the key selector—please ensure you select a valid PAID project key and try again.");
+           } catch (e) {
+             setError("Permission denied (403). Please check your API Key.");
+           }
         } else {
            setError("Permission denied (403). Please check your API Key.");
         }
@@ -153,20 +167,34 @@ function App() {
     }
   };
 
-  const handleDownload = () => {
-    if (!generatedImage) return;
+  const handleDownloadCurrent = () => {
+    if (generatedImages.length === 0) return;
+    const currentImage = generatedImages[activeSlideIndex];
     const link = document.createElement('a');
-    link.href = generatedImage.imageUrl;
-    link.download = `nekomimi-magic-${Date.now()}.png`;
+    link.href = currentImage.imageUrl;
+    const suffix = mode === 'slideshow' ? `-slide-${activeSlideIndex + 1}` : '';
+    link.download = `nekomimi-magic${suffix}-${Date.now()}.png`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
+  const handleDownloadAll = () => {
+    // Simple implementation: Trigger multiple downloads
+    generatedImages.forEach((img, idx) => {
+        const link = document.createElement('a');
+        link.href = img.imageUrl;
+        link.download = `nekomimi-magic-slide-${idx + 1}-${Date.now()}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
+  };
+
   const handleStartOver = () => {
     setCurrentStep('upload');
-    // Don't clear inputs so user can retry easily if they want
-    setGeneratedImage(null);
+    setGeneratedImages([]);
+    setActiveSlideIndex(0);
   };
 
   return (
@@ -183,7 +211,6 @@ function App() {
             </h1>
           </div>
           <div className="flex items-center gap-4">
-             {/* Step Indicator */}
              <div className="hidden sm:flex items-center gap-2 text-xs font-semibold">
                 <span className={`px-2 py-1 rounded-full ${currentStep === 'upload' ? 'bg-brand-500 text-white' : 'text-gray-400'}`}>1. Source</span>
                 <span className="text-gray-300">→</span>
@@ -213,7 +240,7 @@ function App() {
                   </span>
                 </h2>
                 <p className="text-lg text-gray-600 leading-relaxed max-w-lg mx-auto">
-                  Upload an image to transform it into a professional Nekomimi children's educational poster.
+                  Upload an image to transform it into a professional Nekomimi children's educational poster or slideshow.
                 </p>
               </div>
 
@@ -237,31 +264,56 @@ function App() {
                   )}
 
                   <div className="flex flex-col gap-4">
-                    {/* Language Selector */}
-                    <div className="flex items-center justify-between px-4 py-2 bg-gray-50 rounded-xl border border-gray-100">
-                      <div className="flex items-center gap-2 text-gray-500 text-sm font-medium">
-                        <Languages className="w-4 h-4" />
-                        <span>Output Language:</span>
-                      </div>
-                      <select 
-                        value={language}
-                        onChange={(e) => setLanguage(e.target.value)}
-                        className="bg-transparent text-gray-800 text-sm font-bold focus:outline-none cursor-pointer"
-                      >
-                        {LANGUAGES.map(lang => (
-                          <option key={lang.code} value={lang.code}>{lang.label}</option>
-                        ))}
-                      </select>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {/* Format Mode Selector */}
+                        <div className="flex flex-col gap-2">
+                           <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Format</label>
+                           <div className="flex bg-gray-50 p-1 rounded-xl border border-gray-100">
+                              <button
+                                onClick={() => setMode('poster')}
+                                className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-bold transition-all ${mode === 'poster' ? 'bg-white text-brand-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'}`}
+                              >
+                                <FileImage className="w-4 h-4" />
+                                Poster
+                              </button>
+                              <button
+                                onClick={() => setMode('slideshow')}
+                                className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-bold transition-all ${mode === 'slideshow' ? 'bg-white text-brand-600 shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'}`}
+                              >
+                                <Presentation className="w-4 h-4" />
+                                Slideshow
+                              </button>
+                           </div>
+                        </div>
+
+                        {/* Language Selector */}
+                        <div className="flex flex-col gap-2">
+                            <label className="text-xs font-bold text-gray-400 uppercase tracking-wider ml-1">Language</label>
+                            <div className="flex items-center justify-between px-4 py-2 bg-gray-50 rounded-xl border border-gray-100 h-[42px]">
+                                <div className="flex items-center gap-2 text-gray-500 text-sm font-medium">
+                                    <Languages className="w-4 h-4" />
+                                </div>
+                                <select 
+                                    value={language}
+                                    onChange={(e) => setLanguage(e.target.value)}
+                                    className="bg-transparent text-gray-800 text-sm font-bold focus:outline-none cursor-pointer w-full text-right"
+                                >
+                                    {LANGUAGES.map(lang => (
+                                    <option key={lang.code} value={lang.code}>{lang.label}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
                     <Button 
                       onClick={handleGenerate}
-                      isLoading={false} // Loading handled by view transition
+                      isLoading={false}
                       disabled={!selectedFile}
                       className="w-full py-4 text-lg shadow-xl shadow-brand-500/20"
                       leftIcon={<Wand2 className="w-5 h-5" />}
                     >
-                      Transform with Magic
+                      {mode === 'poster' ? 'Transform with Magic' : 'Generate Slideshow (8x)'}
                     </Button>
                   </div>
                 </div>
@@ -298,12 +350,15 @@ function App() {
                 <p className="text-gray-500 font-medium animate-pulse">
                   {loadingMessage}
                 </p>
+                {mode === 'slideshow' && (
+                    <p className="text-xs text-gray-400">Slideshow generation takes longer as we craft 8 detailed slides.</p>
+                )}
               </div>
             </div>
           )}
 
           {/* STEP 3: RESULT */}
-          {currentStep === 'result' && generatedImage && (
+          {currentStep === 'result' && generatedImages.length > 0 && (
             <div className="animate-fade-in-up space-y-6">
               <div className="flex items-center justify-between">
                 <Button 
@@ -311,7 +366,7 @@ function App() {
                   variant="ghost"
                   leftIcon={<ArrowLeft className="w-4 h-4" />}
                 >
-                  Create Another
+                  Create New
                 </Button>
                 <div className="flex gap-2">
                    <Button 
@@ -321,30 +376,81 @@ function App() {
                   >
                     Try Again
                   </Button>
-                  <Button 
-                    onClick={handleDownload}
-                    variant="primary"
-                    leftIcon={<Download className="w-4 h-4" />}
-                  >
-                    Download Poster
-                  </Button>
+                  {mode === 'slideshow' ? (
+                     <Button 
+                        onClick={handleDownloadAll}
+                        variant="primary"
+                        leftIcon={<Download className="w-4 h-4" />}
+                     >
+                        Download All Slides
+                     </Button>
+                  ) : (
+                    <Button 
+                        onClick={handleDownloadCurrent}
+                        variant="primary"
+                        leftIcon={<Download className="w-4 h-4" />}
+                    >
+                        Download Poster
+                    </Button>
+                  )}
                 </div>
               </div>
 
               <div className="bg-white rounded-3xl p-2 shadow-2xl shadow-brand-500/10 border border-brand-50">
+                
+                {/* Main Viewport */}
                 <div className="relative group rounded-2xl overflow-hidden bg-gray-50 min-h-[400px] flex items-center justify-center">
                   <img 
-                    src={generatedImage.imageUrl} 
-                    alt="Magic Result" 
+                    src={generatedImages[activeSlideIndex].imageUrl} 
+                    alt={`Result ${activeSlideIndex + 1}`} 
                     className="w-full h-auto object-contain max-h-[80vh]"
                   />
+                  
+                  {/* Slideshow Navigation Overlay */}
+                  {generatedImages.length > 1 && (
+                    <>
+                      <button 
+                        onClick={() => setActiveSlideIndex(prev => Math.max(0, prev - 1))}
+                        disabled={activeSlideIndex === 0}
+                        className="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/80 backdrop-blur text-gray-800 hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed shadow-lg transition-all"
+                      >
+                        <ChevronLeft className="w-6 h-6" />
+                      </button>
+                      <button 
+                        onClick={() => setActiveSlideIndex(prev => Math.min(generatedImages.length - 1, prev + 1))}
+                        disabled={activeSlideIndex === generatedImages.length - 1}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/80 backdrop-blur text-gray-800 hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed shadow-lg transition-all"
+                      >
+                        <ChevronRight className="w-6 h-6" />
+                      </button>
+                      
+                      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1 bg-black/50 backdrop-blur rounded-full text-white text-xs font-bold">
+                        Slide {activeSlideIndex + 1} of {generatedImages.length}
+                      </div>
+                    </>
+                  )}
                 </div>
+
+                {/* Thumbnails for Slideshow */}
+                {generatedImages.length > 1 && (
+                    <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 mt-2 px-1">
+                        {generatedImages.map((img, idx) => (
+                            <button
+                                key={idx}
+                                onClick={() => setActiveSlideIndex(idx)}
+                                className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all ${activeSlideIndex === idx ? 'border-brand-500 ring-2 ring-brand-200' : 'border-transparent opacity-70 hover:opacity-100'}`}
+                            >
+                                <img src={img.imageUrl} className="w-full h-full object-cover" alt={`Slide ${idx + 1}`} />
+                            </button>
+                        ))}
+                    </div>
+                )}
               </div>
 
               <div className="bg-brand-50/50 rounded-xl p-4 flex gap-3 text-sm text-brand-800 border border-brand-100">
                 <Info className="w-5 h-5 flex-shrink-0 text-brand-500" />
                 <p>
-                  <strong>Tip:</strong> If the text is hard to read, try downloading the image. The original file is high-resolution!
+                  <strong>Tip:</strong> {mode === 'slideshow' ? 'You can download all slides at once or download individually by right-clicking.' : 'If the text is hard to read, try downloading the image. The original file is high-resolution!'}
                 </p>
               </div>
             </div>
