@@ -1,14 +1,11 @@
-
 import React, { useState } from 'react';
-import { Sparkles, Wand2, Download, RefreshCw, AlertCircle, ArrowLeft, Info, Gem, Globe, Image as ImageIcon, Link, GraduationCap, School, Briefcase, BookOpen, Languages } from 'lucide-react';
+import { Sparkles, Wand2, Download, RefreshCw, AlertCircle, ArrowLeft, Info, Gem, Languages } from 'lucide-react';
 import { ImageUploader } from './components/ImageUploader';
 import { Button } from './components/Button';
-import { editImageWithGemini, generateImageFromUrl } from './services/geminiService';
-import { GeneratedImageResult, NEKOMIMI_PROMPT, NEKOMIMI_URL_PROMPT, NEKOMIMI_ELEMENTARY_PROMPT, NEKOMIMI_ELEMENTARY_URL_PROMPT, NEKOMIMI_PROFESSIONAL_PROMPT, NEKOMIMI_PROFESSIONAL_URL_PROMPT, NEKOMIMI_ACADEMIC_PROMPT, NEKOMIMI_ACADEMIC_URL_PROMPT } from './types';
+import { editImageWithGemini } from './services/geminiService';
+import { GeneratedImageResult, MASTER_PROMPT } from './types';
 
 type Step = 'upload' | 'processing' | 'result';
-type InputType = 'image' | 'url';
-type StyleMode = 'deep' | 'elementary' | 'professional' | 'academic';
 
 const LANGUAGES = [
   { code: 'English', label: 'English' },
@@ -22,68 +19,30 @@ const LANGUAGES = [
   { code: 'Indonesian', label: 'Indonesian (Bahasa Indonesia)' },
 ];
 
-const DEEP_LOADING_MESSAGES = [
-  "Analyzing content structure...",
-  "Designing scaffolded layout...",
-  "Synthesizing key insights...",
-  "Generating vector diagrams...",
-  "Optimizing for readability...",
-  "Applying Nekomimi guides...",
-  "Dual-coding concepts...",
-  "Finalizing educational polish..."
-];
-
-const ELEMENTARY_LOADING_MESSAGES = [
-  "Simplifying for 3rd graders...",
-  "Creating vocabulary cards...",
+const LOADING_MESSAGES = [
+  "Summoning Nekomimi guides...",
+  "Analyzing image structure...",
+  "Designing kawaii layout...",
+  "Simplifying concepts for kids...",
   "Drawing cute diagrams...",
-  "Adding fun facts...",
-  "Summoning chibi guides...",
-  "Checking readability...",
-  "Adding quiz corner...",
-  "Polishing pastel colors..."
-];
-
-const PROFESSIONAL_LOADING_MESSAGES = [
-  "Optimizing for LinkedIn...",
-  "Identifying original authors...",
-  "Designing bento grid layout...",
-  "Integrating character into data...",
-  "Creating immersion scenarios...",
-  "Synthesizing actionable insights...",
-  "Decoding industry jargon...",
-  "Finalizing 'Visual MBA' aesthetic..."
-];
-
-const ACADEMIC_LOADING_MESSAGES = [
-  "Calibrating data-ink ratio...",
-  "Infusing 'Intellectual Moe' aesthetic...",
-  "Summoning Chibi Scholars...",
-  "Equipping scholars with analysis tools...",
-  "Choreographing fluid data interactions...",
-  "Integrating whimsical data flows...",
-  "Constructing modular dashboard...",
-  "Verifying citations and integrity...",
-  "Synthesizing world-class curriculum...",
-  "Applying 'Pastel Academia' polish...",
-  "Finalizing knowledge architecture..."
+  "Mixing pastel colors...",
+  "Adding educational sparkles...",
+  "Polishing vector lines...",
+  "Finalizing the magic..."
 ];
 
 function App() {
   const [currentStep, setCurrentStep] = useState<Step>('upload');
-  const [inputType, setInputType] = useState<InputType>('image');
-  const [styleMode, setStyleMode] = useState<StyleMode>('deep');
   const [language, setLanguage] = useState<string>('English');
   
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [urlInput, setUrlInput] = useState<string>('');
   
   const [generatedImage, setGeneratedImage] = useState<GeneratedImageResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Processing state
   const [progress, setProgress] = useState(0);
-  const [loadingMessage, setLoadingMessage] = useState(DEEP_LOADING_MESSAGES[0]);
+  const [loadingMessage, setLoadingMessage] = useState(LOADING_MESSAGES[0]);
 
   const handleImageSelect = (file: File) => {
     setSelectedFile(file);
@@ -106,7 +65,7 @@ function App() {
         return true;
       } catch (err) {
         console.error("API Key selection failed or cancelled", err);
-        setError("You need to select a valid API Key to use the Pro model.");
+        setError("You need to select a valid API Key to use the model.");
         return false;
       }
     }
@@ -114,8 +73,7 @@ function App() {
   };
 
   const handleGenerate = async () => {
-    if (inputType === 'image' && !selectedFile) return;
-    if (inputType === 'url' && !urlInput.trim()) return;
+    if (!selectedFile) return;
 
     const hasKey = await checkApiKey();
     if (!hasKey) return;
@@ -125,12 +83,7 @@ function App() {
     setGeneratedImage(null);
     setProgress(0);
     
-    let messages = DEEP_LOADING_MESSAGES;
-    if (styleMode === 'elementary') messages = ELEMENTARY_LOADING_MESSAGES;
-    if (styleMode === 'professional') messages = PROFESSIONAL_LOADING_MESSAGES;
-    if (styleMode === 'academic') messages = ACADEMIC_LOADING_MESSAGES;
-    
-    setLoadingMessage(messages[0]);
+    setLoadingMessage(LOADING_MESSAGES[0]);
 
     // Start progress simulation
     const progressInterval = setInterval(() => {
@@ -146,34 +99,18 @@ function App() {
     // Start message cycling
     let msgIndex = 0;
     const msgInterval = setInterval(() => {
-      msgIndex = (msgIndex + 1) % messages.length;
-      setLoadingMessage(messages[msgIndex]);
-    }, 2500);
+      msgIndex = (msgIndex + 1) % LOADING_MESSAGES.length;
+      setLoadingMessage(LOADING_MESSAGES[msgIndex]);
+    }, 2000);
 
     try {
       let result: GeneratedImageResult;
       
-      const languageInstruction = `\n\nOUTPUT LANGUAGE RULE: The entire infographic text MUST be written in ${language}. Ensure cultural nuances, academic terms, and slang are adapted specifically for this language audience.`;
+      const languageInstruction = `\n\nOUTPUT LANGUAGE RULE: The entire infographic text MUST be written in ${language}. Ensure cultural nuances, educational terms, and slang are adapted specifically for this language audience.`;
 
-      if (inputType === 'image' && selectedFile) {
-        let prompt = NEKOMIMI_PROMPT;
-        if (styleMode === 'elementary') prompt = NEKOMIMI_ELEMENTARY_PROMPT;
-        if (styleMode === 'professional') prompt = NEKOMIMI_PROFESSIONAL_PROMPT;
-        if (styleMode === 'academic') prompt = NEKOMIMI_ACADEMIC_PROMPT;
-        
-        prompt += languageInstruction;
-        
-        result = await editImageWithGemini(selectedFile, prompt);
-      } else {
-        let prompt = NEKOMIMI_URL_PROMPT;
-        if (styleMode === 'elementary') prompt = NEKOMIMI_ELEMENTARY_URL_PROMPT;
-        if (styleMode === 'professional') prompt = NEKOMIMI_PROFESSIONAL_URL_PROMPT;
-        if (styleMode === 'academic') prompt = NEKOMIMI_ACADEMIC_URL_PROMPT;
-        
-        prompt += languageInstruction;
-        
-        result = await generateImageFromUrl(urlInput, prompt);
-      }
+      const finalPrompt = MASTER_PROMPT + languageInstruction;
+      
+      result = await editImageWithGemini(selectedFile, finalPrompt);
       
       // Complete progress
       setProgress(100);
@@ -198,7 +135,7 @@ function App() {
           try {
             // Force re-selection of key if permission denied
             await window.aistudio.openSelectKey();
-            setError("Permission denied. We've opened the key selector—please ensure you select a valid PAID project key (Gemini 3 Pro requires it) and try again.");
+            setError("Permission denied. We've opened the key selector—please ensure you select a valid PAID project key (Gemini 2.5 Flash requires it) and try again.");
           } catch (e) {
             setError("Permission denied. Please check your API Key settings.");
           }
@@ -231,13 +168,6 @@ function App() {
     setGeneratedImage(null);
   };
 
-  const getUrlDescription = () => {
-    if (styleMode === 'elementary') return "We'll simplify and rewrite the website content into a fun, easy-to-read poster for kids.";
-    if (styleMode === 'professional') return "We'll synthesize the link into a professional 'Visual MBA' cheat sheet.";
-    if (styleMode === 'academic') return "We'll restructure the content into a rigorous 9-point world-class curriculum.";
-    return "We'll analyze the content and generate a scaffolded infographic based on the key insights.";
-  }
-
   return (
     <div className="min-h-screen pb-20 flex flex-col">
       {/* Header */}
@@ -267,13 +197,13 @@ function App() {
       <main className="flex-grow flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-2xl mx-auto">
           
-          {/* STEP 1: UPLOAD / URL */}
+          {/* STEP 1: UPLOAD */}
           {currentStep === 'upload' && (
             <div className="animate-fade-in-up space-y-8">
               <div className="text-center space-y-4">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-bold border border-violet-200">
                   <Gem className="w-3 h-3" />
-                  POWERED BY GEMINI 3 PRO
+                  POWERED BY GEMINI 2.5 FLASH
                 </div>
                 <h2 className="text-4xl md:text-5xl font-display font-bold text-gray-900 leading-tight">
                   Turn ideas into <br/>
@@ -282,133 +212,20 @@ function App() {
                   </span>
                 </h2>
                 <p className="text-lg text-gray-600 leading-relaxed max-w-lg mx-auto">
-                  Transform an image or use a website URL to automatically create a professional anime-style educational poster.
+                  Upload an image to transform it into a professional Nekomimi children's educational poster.
                 </p>
               </div>
 
               <div className="bg-white rounded-3xl shadow-xl shadow-brand-100/50 border border-brand-50 overflow-hidden">
-                
-                {/* Style Selection Header */}
-                <div className="bg-brand-50/50 p-4 border-b border-brand-100">
-                  <div className="text-center mb-3">
-                    <span className="text-xs font-bold text-brand-400 uppercase tracking-wider">Choose Magic Style</span>
-                  </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mx-auto">
-                    <button
-                      onClick={() => setStyleMode('deep')}
-                      className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
-                        styleMode === 'deep'
-                          ? 'bg-white border-brand-400 shadow-md text-brand-600'
-                          : 'bg-transparent border-transparent hover:bg-white/50 text-gray-500'
-                      }`}
-                    >
-                      <GraduationCap className={`w-6 h-6 mb-1 ${styleMode === 'deep' ? 'text-brand-500' : 'text-gray-400'}`} />
-                      <span className="font-bold text-sm">Deep Dive</span>
-                      <span className="text-[10px] opacity-70">Scaffolded Multi-Level</span>
-                    </button>
-
-                    <button
-                      onClick={() => setStyleMode('professional')}
-                      className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
-                        styleMode === 'professional'
-                          ? 'bg-white border-brand-400 shadow-md text-brand-600'
-                          : 'bg-transparent border-transparent hover:bg-white/50 text-gray-500'
-                      }`}
-                    >
-                      <Briefcase className={`w-6 h-6 mb-1 ${styleMode === 'professional' ? 'text-brand-500' : 'text-gray-400'}`} />
-                      <span className="font-bold text-sm">LinkedIn</span>
-                      <span className="text-[10px] opacity-70">Conference Ready</span>
-                    </button>
-
-                    <button
-                      onClick={() => setStyleMode('academic')}
-                      className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
-                        styleMode === 'academic'
-                          ? 'bg-white border-brand-400 shadow-md text-brand-600'
-                          : 'bg-transparent border-transparent hover:bg-white/50 text-gray-500'
-                      }`}
-                    >
-                      <BookOpen className={`w-6 h-6 mb-1 ${styleMode === 'academic' ? 'text-brand-500' : 'text-gray-400'}`} />
-                      <span className="font-bold text-sm">Academic</span>
-                      <span className="text-[10px] opacity-70">Strict Curriculum</span>
-                    </button>
-
-                    <button
-                      onClick={() => setStyleMode('elementary')}
-                      className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
-                        styleMode === 'elementary'
-                          ? 'bg-white border-brand-400 shadow-md text-brand-600'
-                          : 'bg-transparent border-transparent hover:bg-white/50 text-gray-500'
-                      }`}
-                    >
-                      <School className={`w-6 h-6 mb-1 ${styleMode === 'elementary' ? 'text-brand-500' : 'text-gray-400'}`} />
-                      <span className="font-bold text-sm">Classroom</span>
-                      <span className="text-[10px] opacity-70">Elementary (3rd-5th)</span>
-                    </button>
-                  </div>
-                </div>
-
                 <div className="p-6 space-y-6">
-                  {/* Tabs */}
-                  <div className="flex justify-center">
-                    <div className="bg-gray-100 p-1 rounded-xl inline-flex">
-                      <button
-                        onClick={() => setInputType('image')}
-                        className={`flex items-center gap-2 px-6 py-2 rounded-lg font-medium text-sm transition-all ${
-                          inputType === 'image' 
-                            ? 'bg-white text-gray-800 shadow-sm' 
-                            : 'text-gray-500 hover:text-gray-700'
-                        }`}
-                      >
-                        <ImageIcon className="w-4 h-4" />
-                        From Image
-                      </button>
-                      <button
-                        onClick={() => setInputType('url')}
-                        className={`flex items-center gap-2 px-6 py-2 rounded-lg font-medium text-sm transition-all ${
-                          inputType === 'url' 
-                            ? 'bg-white text-gray-800 shadow-sm' 
-                            : 'text-gray-500 hover:text-gray-700'
-                        }`}
-                      >
-                        <Globe className="w-4 h-4" />
-                        From URL
-                      </button>
-                    </div>
-                  </div>
-
                   <div className="min-h-[320px]">
-                    {inputType === 'image' ? (
-                      <div className="animate-fade-in-up">
-                        <ImageUploader 
-                          onImageSelect={handleImageSelect}
-                          selectedFile={selectedFile}
-                          onClear={handleClearImage}
-                        />
-                      </div>
-                    ) : (
-                      <div className="animate-fade-in-up flex flex-col justify-center h-80 space-y-4 bg-brand-50/30 rounded-2xl border-2 border-dashed border-brand-200 p-8">
-                        <div className="text-center space-y-2 mb-2">
-                          <div className="w-12 h-12 bg-blue-100 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-2">
-                            <Link className="w-6 h-6" />
-                          </div>
-                          <h3 className="text-lg font-display font-semibold text-gray-800">
-                            Paste a Website URL
-                          </h3>
-                          <p className="text-sm text-gray-500 max-w-xs mx-auto">
-                            {getUrlDescription()}
-                          </p>
-                        </div>
-                        
-                        <input
-                          type="url"
-                          placeholder="https://en.wikipedia.org/wiki/Cat"
-                          value={urlInput}
-                          onChange={(e) => setUrlInput(e.target.value)}
-                          className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-500 focus:border-opacity-50 focus:ring-2 focus:ring-brand-200 outline-none transition-all text-gray-700 placeholder-gray-400"
-                        />
-                      </div>
-                    )}
+                    <div className="animate-fade-in-up">
+                      <ImageUploader 
+                        onImageSelect={handleImageSelect}
+                        selectedFile={selectedFile}
+                        onClear={handleClearImage}
+                      />
+                    </div>
                   </div>
 
                   {error && (
@@ -439,7 +256,7 @@ function App() {
                     <Button 
                       onClick={handleGenerate}
                       isLoading={false} // Loading handled by view transition
-                      disabled={(inputType === 'image' && !selectedFile) || (inputType === 'url' && !urlInput.trim())}
+                      disabled={!selectedFile}
                       className="w-full py-4 text-lg shadow-xl shadow-brand-500/20"
                       leftIcon={<Wand2 className="w-5 h-5" />}
                     >
@@ -526,7 +343,7 @@ function App() {
               <div className="bg-brand-50/50 rounded-xl p-4 flex gap-3 text-sm text-brand-800 border border-brand-100">
                 <Info className="w-5 h-5 flex-shrink-0 text-brand-500" />
                 <p>
-                  <strong>Tip:</strong> If the text is hard to read, try downloading the image. The original file is high-resolution (2K)!
+                  <strong>Tip:</strong> If the text is hard to read, try downloading the image. The original file is high-resolution!
                 </p>
               </div>
             </div>
