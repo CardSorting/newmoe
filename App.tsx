@@ -179,7 +179,7 @@ function App() {
               <Sparkles className="w-5 h-5" />
             </div>
             <h1 className="font-display font-bold text-xl text-gray-800 tracking-tight">
-              Nekomimi<span className="text-brand-500">Magic</span>
+              Meow<span className="text-brand-500">ACC</span>
             </h1>
           </div>
           <div className="flex items-center gap-4">
