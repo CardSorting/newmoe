@@ -15,6 +15,7 @@ const LANGUAGES = [
   { code: 'German', label: 'German (Deutsch)' },
   { code: 'Chinese (Simplified)', label: 'Chinese (简体中文)' },
   { code: 'Korean', label: 'Korean (한국어)' },
+  { code: 'Russian', label: 'Russian (Русский)' },
   { code: 'Portuguese', label: 'Portuguese (Português)' },
   { code: 'Indonesian', label: 'Indonesian (Bahasa Indonesia)' },
 ];
@@ -135,7 +136,7 @@ function App() {
           try {
             // Force re-selection of key if permission denied
             await window.aistudio.openSelectKey();
-            setError("Permission denied. We've opened the key selector—please ensure you select a valid PAID project key (Gemini 2.5 Flash requires it) and try again.");
+            setError("Permission denied. We've opened the key selector—please ensure you select a valid PAID project key (Gemini 3 Pro requires it) and try again.");
           } catch (e) {
             setError("Permission denied. Please check your API Key settings.");
           }
@@ -203,7 +204,7 @@ function App() {
               <div className="text-center space-y-4">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-bold border border-violet-200">
                   <Gem className="w-3 h-3" />
-                  POWERED BY GEMINI 2.5 FLASH
+                  POWERED BY GEMINI 3 PRO
                 </div>
                 <h2 className="text-4xl md:text-5xl font-display font-bold text-gray-900 leading-tight">
                   Turn ideas into <br/>

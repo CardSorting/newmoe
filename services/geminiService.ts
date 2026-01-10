@@ -24,7 +24,7 @@ const fileToGenerativePart = async (file: File): Promise<{ inlineData: { data: s
 };
 
 /**
- * Edits an image using Gemini 2.5 Flash Image based on a text prompt.
+ * Edits an image using Gemini 3 Pro Image Preview based on a text prompt.
  */
 export const editImageWithGemini = async (
   imageFile: File,
@@ -36,8 +36,8 @@ export const editImageWithGemini = async (
     
     const imagePart = await fileToGenerativePart(imageFile);
     
-    // Using gemini-2.5-flash-image
-    const model = 'gemini-2.5-flash-image';
+    // Using gemini-3-pro-image-preview for high quality generation
+    const model = 'gemini-3-pro-image-preview';
 
     const response = await ai.models.generateContent({
       model: model,
@@ -47,8 +47,12 @@ export const editImageWithGemini = async (
           { text: prompt }
         ]
       },
-      // Note: imageSize is not supported in 2.5 flash image
-      config: {}
+      // Using 2K resolution for professional quality
+      config: {
+        imageConfig: {
+          imageSize: '2K'
+        }
+      }
     });
 
     if (!response.candidates || response.candidates.length === 0) {
